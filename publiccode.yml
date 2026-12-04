@@ -4,6 +4,7 @@ applicationSuite: Organizzatore AI per la tua Posta elettronica
 url: https://github.com/DevForgeIT/imapOrganizer/
 softwareVersion: "1.00"
 releaseDate: 2026-11-25
+logo: https://raw.githubusercontent.com/DevForgeIT/imapOrganizer/refs/heads/main/logo.png
 platforms:
   - web
 categories:
@@ -11,7 +12,7 @@ categories:
 organisation:
   uri: https://github.com/DevForgeIT
   name: DevForgeIT
-developmentStatus: development
+developmentStatus: beta
 softwareType: standalone/web
 supports:
   - id: alias:spid
@@ -154,3 +155,13 @@ localisation:
   localisationReady: false
   availableLanguages:
     - it
+dependsOn:
+  open:
+    - name: NodeJS
+      versionMin: "22.00"
+      version: "22.19"
+      optional: false
+    - name: Next.js
+      versionMin: "15"
+    - name: React
+      versionMin: "19"
