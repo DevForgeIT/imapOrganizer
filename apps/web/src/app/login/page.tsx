@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError, API_URL } from "@/lib/api";
 import { setSessionToken } from "@/lib/session";
+import { IconLogin } from "@/components/Icons";
 import type { UserPublic } from "@imap-organizer/shared";
 
 type AuthFeatures = {
@@ -110,8 +111,15 @@ export default function LoginPage() {
               />
             </label>
             {error ? <p className="error">{error}</p> : null}
-            <button type="submit" disabled={loading}>
-              {loading ? "…" : "Login"}
+            <button type="submit" className="btn-icon" disabled={loading}>
+              {loading ? (
+                "…"
+              ) : (
+                <>
+                  <IconLogin size={18} />
+                  <span>Login</span>
+                </>
+              )}
             </button>
           </form>
         ) : null}
