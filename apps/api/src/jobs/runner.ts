@@ -3,8 +3,10 @@ import type { JobTriggeredBy, JobType } from "@imap-organizer/shared";
 import { mirrorMessageOrganization } from "../imap/mirrorOrg.js";
 import { syncMailbox } from "../imap/sync.js";
 import {
-  classifyMessageWithPi,
+  classifyMessage,
+  resolveClassifyProvider,
 } from "../llm/classify.js";
+import { getConfig } from "../config.js";
 import { slugify } from "../util/slug.js";
 import { withTimeout } from "../util/timeout.js";
 import {
@@ -159,8 +161,13 @@ export async function classifyMailbox(
       message: `Classifying ${i + 1}/${total}: ${msg.subject.slice(0, 60) || "(no subject)"}`,
     });
     try {
+      const provider = resolveClassifyProvider();
+      const timeoutMs =
+        provider === "ollama"
+          ? getConfig().OLLAMA_TIMEOUT_MS
+          : CLASSIFY_TIMEOUT_MS;
       const result = await withTimeout(
-        classifyMessageWithPi({
+        classifyMessage({
           folders: folderPayload,
           message: {
             subject: msg.subject,
@@ -169,8 +176,8 @@ export async function classifyMailbox(
             bodyText: msg.bodyText,
           },
         }),
-        CLASSIFY_TIMEOUT_MS,
-        `Pi classify msg ${msg._id.toHexString()}`,
+        timeoutMs,
+        `${provider} classify msg ${msg._id.toHexString()}`,
       );
 
       let folderId: ObjectId | null = null;

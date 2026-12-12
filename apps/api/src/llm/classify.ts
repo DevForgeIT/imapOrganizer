@@ -10,8 +10,24 @@ import {
   SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import { getConfig } from "../config.js";
+import { ollamaChat } from "./ollama.js";
 
 // Pi coding agent: credentials from apps/pi/auth.json in this repo.
+
+export type ClassifyMessageInput = {
+  folders: {
+    name: string;
+    slug: string;
+    description: string;
+    source: string;
+  }[];
+  message: {
+    subject: string;
+    from: string;
+    date: string;
+    bodyText: string;
+  };
+};
 
 const resultSchema = z.object({
   folderSlug: z.string().optional(),
@@ -42,20 +58,7 @@ Valid JSON shapes:
 {"folderSlug":"<existing-slug>","reason":"..."}
 {"newFolder":{"name":"...","description":"..."},"reason":"..."}`;
 
-export function buildClassifyPrompt(input: {
-  folders: {
-    name: string;
-    slug: string;
-    description: string;
-    source: string;
-  }[];
-  message: {
-    subject: string;
-    from: string;
-    date: string;
-    bodyText: string;
-  };
-}): string {
+export function buildClassifyPrompt(input: ClassifyMessageInput): string {
   const userFolders = input.folders.filter((f) => f.source === "user");
   const systemFolders = input.folders.filter((f) => f.source !== "user");
   const fmt = (f: (typeof input.folders)[number]) =>
@@ -133,20 +136,32 @@ export function resolvePiAgentDir(): string {
   return dirname(resolvePiAuthPath());
 }
 
-export async function classifyMessageWithPi(input: {
-  folders: {
-    name: string;
-    slug: string;
-    description: string;
-    source: string;
-  }[];
-  message: {
-    subject: string;
-    from: string;
-    date: string;
-    bodyText: string;
-  };
-}): Promise<ClassifyResultJson> {
+export function resolveClassifyProvider(): "pi" | "ollama" {
+  return getConfig().LLM_PROVIDER;
+}
+
+export async function classifyMessageWithOllama(
+  input: ClassifyMessageInput,
+): Promise<ClassifyResultJson> {
+  const text = await ollamaChat([
+    { role: "system", content: SYSTEM_PROMPT },
+    { role: "user", content: buildClassifyPrompt(input) },
+  ]);
+  return parseClassifyResponse(text);
+}
+
+export async function classifyMessage(
+  input: ClassifyMessageInput,
+): Promise<ClassifyResultJson> {
+  if (resolveClassifyProvider() === "ollama") {
+    return classifyMessageWithOllama(input);
+  }
+  return classifyMessageWithPi(input);
+}
+
+export async function classifyMessageWithPi(
+  input: ClassifyMessageInput,
+): Promise<ClassifyResultJson> {
   const authPath = resolvePiAuthPath();
   if (!existsSync(authPath)) {
     throw new Error(
