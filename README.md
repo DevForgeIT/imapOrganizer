@@ -40,6 +40,7 @@ Browser  →  apps/web (:3000)  →  HTTP  →  apps/api (:4000)
 - **npm** (workspaces)
 - **MongoDB** raggiungibile (default `127.0.0.1:27017`, DB `email_organizer`, configurabile nell'env file)
 - Credenziali provider LLM per Pi (file `apps/pi/auth.json`)
+- Presenza LLM locale (ad esempio mediante ollama)
 
 ## Installazione
 

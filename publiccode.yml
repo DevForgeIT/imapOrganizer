@@ -2,7 +2,7 @@ publiccodeYmlVersion: 0.7.0
 name: IMAP Organizer
 applicationSuite: Organizzatore AI per la tua Posta elettronica
 url: https://github.com/DevForgeIT/imapOrganizer/
-softwareVersion: "1.00"
+softwareVersion: "1.01"
 releaseDate: 2026-11-25
 logo: https://raw.githubusercontent.com/DevForgeIT/imapOrganizer/refs/heads/main/logo.png
 platforms:
@@ -12,7 +12,7 @@ categories:
 organisation:
   uri: https://github.com/DevForgeIT
   name: DevForgeIT
-developmentStatus: beta
+developmentStatus: stable
 softwareType: standalone/web
 supports:
   - id: alias:spid
