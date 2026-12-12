@@ -63,6 +63,17 @@ const schema = z.object({
   SPID_BILLING_PROVINCE: z.string().optional().default("RM"),
   SPID_BILLING_COUNTRY: z.string().optional().default("IT"),
   COOKIE_NAME: z.string().default("io_session"),
+  LLM_PROVIDER: z
+    .enum(["pi", "ollama"])
+    .optional()
+    .default("pi"),
+  OLLAMA_BASE_URL: z
+    .string()
+    .url()
+    .optional()
+    .default("http://127.0.0.1:11434"),
+  OLLAMA_MODEL: z.string().optional().default(""),
+  OLLAMA_TIMEOUT_MS: z.coerce.number().optional().default(120_000),
 });
 
 export type Config = z.infer<typeof schema>;
@@ -75,7 +86,13 @@ export function getConfig(): Config {
   if (!parsed.success) {
     throw new Error(`Invalid config: ${parsed.error.message}`);
   }
-  cached = parsed.data;
+  const data = parsed.data;
+  if (data.LLM_PROVIDER === "ollama" && !data.OLLAMA_MODEL.trim()) {
+    throw new Error(
+      "Invalid config: OLLAMA_MODEL is required when LLM_PROVIDER=ollama",
+    );
+  }
+  cached = data;
   return cached;
 }
 
